@@ -4,38 +4,37 @@
 #include <wait.h>
 int main(int argc, char **argv)
 {
-    printf("Début du programme \n");
+    pid_t enfant;
+    // int rang = -1;
     if (argc != 3)
     {
-        fprintf(stderr, "Usage: %s <arg1> <arg2>\n", argv[0]);
+        fprintf(stderr, "Usage , pas assez d'argyme,t");
         exit(1);
     }
     int NF = atoi(argv[1]);
-    printf("NF=%d\n", NF);
     int NM = atoi(argv[2]);
-    printf("NM=%d\n", NM);
-    pid_t tab[20];
-    int status;
     for (int i = 0; i < NF; i++)
     {
-        pid_t p = fork();
-        if (p == 0)
+        switch (enfant = fork())
         {
+        case -1:
+            perror("Echec du fork");
+            exit(EXIT_FAILURE);
+
+        case 0:
             for (int j = 0; j < NM; j++)
             {
-                printf("Activité rang %d : Identifiant : %d\n", i, getpid());
+                printf("Activité rang %d : identifiant = %d.\n", i, getpid());
+                sleep(1);
             }
             exit(i);
         }
-        else if (p != -1) // pere
-        {
-            tab[i] = p;
         }
-    }
+
     for (int i = 0; i < NF; i++)
     {
-        pid_t pid = wait(&status);
-        printf("veleur retourné par le fils %d:%d\n", pid, WEXITSTATUS(status));
+        int status;
+        pid_t fils = wait(&status);
+        printf("Valeur retourné par le fils %d:%d\n", fils, WEXITSTATUS(status));
     }
-    return 0;
 }
